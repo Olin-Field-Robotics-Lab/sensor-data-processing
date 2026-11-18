@@ -5,6 +5,54 @@ from numpy.linalg import matmul, eig, lstsq, norm
 from matplotlib import pyplot as plt
 from h5_helpers import *
 
+def find_linear_weights(img_num):
+    data_path = "data/dataset.h5"
+
+    with h5py.File(data_path, "r") as data:
+        # reformat image to matrix of size pixels*wavelengths
+        image = data["train"]["sentinel2"]["06_june_2019"][img_num]
+        image_mat = reformat_image(image)
+
+        # reformat labels to column vector
+        labels = data["train"]["labels"]["field"][img_num]
+        labels_mat = reformat_labels(labels)
+
+        # use projected data and labels to approximate weights for the data
+        weights = lstsq(image_mat, labels_mat)[0]
+        return weights
+
+
+def apply_weights(img_num, weights):
+    data_path = "data/dataset.h5"
+
+    with h5py.File(data_path, "r") as data:
+        # reformat image to matrix of size pixels*wavelengths
+        image = data["train"]["sentinel2"]["06_june_2019"][img_num]
+        image_mat = reformat_image(image)
+
+        # predict labels and reformat to visual format
+        pred_labels = matmul(image_mat, weights)
+        pred_img = pred_labels.reshape(image[0].shape).transpose().round()
+        pred_img[pred_img > 6] = 6
+        pred_img[pred_img < 1] = 0
+        print(pred_img)
+
+        # load actual labels
+        labels = data["train"]["labels"]["field"][img_num]
+        labels_img = flatten_labels(labels)
+        print(labels_img)
+
+        # visualize predicted and actual labels
+        plt.figure()
+        plt.subplot(1, 2, 1)
+        plt.imshow(labels_img)
+        plt.title("Actual")
+        plt.subplot(1, 2, 2)
+        plt.imshow(pred_img, interpolation="nearest")
+        plt.title("Predicted")
+        plt.savefig("graphics/lstsq_test.png")
+
+
 def train_PCA(img_num, pc_num=-1):
     data_path = "data/dataset.h5"
 
