@@ -26,30 +26,44 @@ def apply_weights(img_num, weights):
     data_path = "data/dataset.h5"
 
     with h5py.File(data_path, "r") as data:
+        # load rgb image
+        image = data["test"]["sentinel2"]["06_june_2019"][img_num]
+        rgb_image = np.dstack([image[2-i] for i in range(3)])
+
         # reformat image to matrix of size pixels*wavelengths
-        image = data["train"]["sentinel2"]["06_june_2019"][img_num]
         image_mat = reformat_image(image)
 
         # predict labels and reformat to visual format
         pred_labels = matmul(image_mat, weights)
-        pred_img = pred_labels.reshape(image[0].shape).transpose().round()
+        pred_img = pred_labels.reshape(image[0].shape).round()
         pred_img[pred_img > 6] = 6
-        pred_img[pred_img < 1] = 0
-        print(pred_img)
+        pred_img[pred_img < 1] = 1
 
         # load actual labels
-        labels = data["train"]["labels"]["field"][img_num]
+        labels = data["test"]["labels"]["field"][img_num]
         labels_img = flatten_labels(labels)
-        print(labels_img)
+        print(sum(sum((pred_img - labels_img)**2))/labels_img.size)
 
         # visualize predicted and actual labels
         plt.figure()
-        plt.subplot(1, 2, 1)
+        plt.subplot(1,3,1)
+        plt.imshow(rgb_image)
+        plt.title('RGB Picture')
+        plt.xticks([])
+        plt.yticks([])
+
+        plt.subplot(1, 3, 2)
         plt.imshow(labels_img)
-        plt.title("Actual")
-        plt.subplot(1, 2, 2)
-        plt.imshow(pred_img, interpolation="nearest")
+        plt.title("Labels")
+        plt.xticks([])
+        plt.yticks([])
+
+        plt.subplot(1, 3, 3)
+        plt.imshow(pred_img)
         plt.title("Predicted")
+        plt.xticks([])
+        plt.yticks([])
+        
         plt.savefig("graphics/lstsq_test.png")
 
 
@@ -126,7 +140,7 @@ def reformat_image(image):
 
 def reformat_labels(labels):
     labels_flat = flatten_labels(labels)
-    return labels_flat.reshape((labels_flat.shape[0]*labels_flat.shape[1],1))
+    return labels_flat.reshape((1,labels_flat.shape[0]*labels_flat.shape[1])).transpose()
 
 
 def calculate_pc(mat, num=-1):

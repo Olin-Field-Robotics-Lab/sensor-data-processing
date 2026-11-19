@@ -8,6 +8,7 @@ def flatten_labels(labels):
     x[binary_mask == 0] = 6
     return x
 
+
 def plot_bands(some_image, band_names):
     fig, axes = plt.subplots(4, 3, figsize=(15, 12))
     axes = axes.flatten()
