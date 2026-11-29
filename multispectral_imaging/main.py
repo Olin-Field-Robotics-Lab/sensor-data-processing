@@ -1,7 +1,27 @@
 from h5_processing import *
+from ann_regression import train_smc_model
 from matplotlib import pyplot as plt
 
-# pcs, pc_weights, train_means = train_PCA(5555, 2)
+# ANN MODEL
+# loading in dataset (REPLACE WITH MULTISPECTRAL DATA)
+#url = "http://archive.ics.uci.edu/ml/machine-learning-databases/auto-mpg/auto-mpg.data"
+#column_names = ["MPG", "Cylinders", "Displacement", "Horsepower", "Weight", "Acceleration", "Model Year", "Origin"]
+
+#raw_dataset = pd.read_csv(url, names=column_names, na_values="?", comment="\t", sep=" ", skipinitialspace=True)
+
+# tidy data
+#dataset = raw_dataset.copy()
+#dataset = dataset.dropna()
+#dataset["Origin"] = dataset["Origin"].map({1: "USA", 2: "Europe", 3: "Japan"})
+#dataset = pd.get_dummies(dataset, columns=["Origin"], prefix="", prefix_sep="", dtype=float)
+
+dataset = reformat_data(5555)
+
+# train model
+train_smc_model(dataset)
+
+# LINEAR MODEL
+"""# pcs, pc_weights, train_means = train_PCA(5555, 2)
 # print(pc_weights)
 # visualize_predictions(5550, pcs, pc_weights, train_means)
 weights = find_linear_weights(5555)
@@ -21,4 +41,4 @@ plt.xlabel('Wavelength (nm)')
 plt.ylabel('Weight')
 plt.xlim(390, 2290)
 plt.title('Linear Weights for Least-Squares Solution')
-plt.savefig('graphics/linear_weights.png')
+plt.savefig('graphics/linear_weights.png')"""

@@ -2,8 +2,35 @@ import h5py
 from math import sqrt
 import numpy as np
 from numpy.linalg import matmul, eig, lstsq, norm
+import pandas as pd
 from matplotlib import pyplot as plt
 from h5_helpers import *
+
+def reformat_data(img_num):
+    """
+    Switch data from images to pandas df
+    """
+    data_path = "data/dataset.h5"
+    with h5py.File(data_path, "r") as data:
+        # reformat image to matrix of size pixels*wavelengths
+        image = data["train"]["sentinel2"]["06_june_2019"][img_num]
+        image_mat = reformat_image(image)
+
+        # reformat labels to column vector
+        labels = data["train"]["labels"]["field"][img_num]
+        labels_mat = reformat_labels(labels)
+
+        # put data into dataframe
+        wavelengths = [490, 560, 665, 705, 740, 783, 842, 865, 1610, 2190]
+        columns = [str(wavelength) + 'nm' for wavelength in wavelengths]
+        df = pd.DataFrame(image_mat, columns=columns)
+        df['SMC'] = labels_mat
+
+        # drop rows with no SMC measurement
+        df = df[df.SMC != 6]
+
+        return df
+
 
 def find_linear_weights(img_num):
     data_path = "data/dataset.h5"
