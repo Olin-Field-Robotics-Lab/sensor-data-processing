@@ -2,7 +2,7 @@ from matplotlib import pyplot as plt
 import numpy as np
 from tensorflow import keras
 
-def train_smc_model(data):
+def train_smc_model(data, target, path):
     """
     Train model fror SMC
     """
@@ -14,8 +14,8 @@ def train_smc_model(data):
     train_features = train_data.copy()
     test_features = test_data.copy()
 
-    train_labels = train_features.pop("SMC")
-    test_labels = test_features.pop("SMC")
+    train_labels = train_features.pop(target)
+    test_labels = test_features.pop(target)
 
     # create normalization layer and fit to data
     normalizer = keras.layers.Normalization(axis=-1)
@@ -42,7 +42,7 @@ def train_smc_model(data):
     plot_predictions(model, test_features, test_labels)
 
     # save model
-    model.save("ann_model_test.keras")
+    model.save(path)
     # load model
     # model = keras.models.load_model('dnn_model_test.keras')
 
@@ -88,8 +88,8 @@ def plot_predictions(model, test_features, test_labels):
     plt.scatter(test_labels, test_predictions)
     plt.xlabel("True Values [SMC]")
     plt.ylabel("Predictions [SMC]")
-    #lims = [0, 50]
-    #plt.xlim(lims)
-    #plt.ylim(lims)
-    #plt.plot(lims, lims)
+    lims = [25, 43]
+    plt.xlim(lims)
+    plt.ylim(lims)
+    plt.plot(lims, lims)
     plt.savefig("predictions.png")
